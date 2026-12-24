@@ -1,0 +1,11 @@
+{
+  "name": "code-collab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-Time Collaborative Code Editor powered by Yjs, Monaco, Socket.IO, Express, and MongoDB",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev": "npx concurrently -n server,client -c cyan,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client"
+  }
+}
