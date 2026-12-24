@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
-export async function connectDatabase() {
+export async function connectDatabase(uri = env.mongodbUri) {
   mongoose.set('strictQuery', true);
 
   mongoose.connection.on('error', (err) => {
@@ -12,6 +12,6 @@ export async function connectDatabase() {
     console.warn('[MongoDB] Disconnected');
   });
 
-  await mongoose.connect(env.mongodbUri);
+  await mongoose.connect(uri);
   console.log('[MongoDB] Connected successfully');
 }

@@ -108,7 +108,7 @@ export function useYjsCollaboration({ roomId, userName, userColor }) {
 
     const handleDocUpdate = (update, origin) => {
       if (origin !== 'remote' && socket.connected) {
-        socket.emit('yjs:update', update);
+        socket.emit('yjs-update', update);
       }
     };
 
@@ -117,7 +117,7 @@ export function useYjsCollaboration({ roomId, userName, userColor }) {
       if (origin === 'local' && socket.connected) {
         const changedClients = added.concat(updated, removed);
         const encoded = awarenessProtocol.encodeAwarenessUpdate(awareness, changedClients);
-        socket.emit('yjs:awareness', encoded);
+        socket.emit('awareness-update', encoded);
       }
     };
 
@@ -126,7 +126,7 @@ export function useYjsCollaboration({ roomId, userName, userColor }) {
 
     socket.on('connect', () => {
       setConnectionStatus('connected');
-      socket.emit('room:join', {
+      socket.emit('join-room', {
         roomId,
         user: { name: userName, color: userColor },
       });
@@ -140,7 +140,7 @@ export function useYjsCollaboration({ roomId, userName, userColor }) {
       setConnectionStatus('reconnecting');
     });
 
-    socket.on('room:init', ({ title, language: serverLang, state, awareness: serverAwareness }) => {
+    socket.on('room-init', ({ title, language: serverLang, state }) => {
       if (title) setRoomTitle(title);
       if (serverLang) setLanguage(serverLang);
 
@@ -148,16 +148,6 @@ export function useYjsCollaboration({ roomId, userName, userColor }) {
         const stateBytes = state instanceof Uint8Array ? state : new Uint8Array(state);
         if (stateBytes.byteLength > 0) {
           Y.applyUpdate(ydoc, stateBytes, 'remote');
-        }
-      }
-
-      if (serverAwareness) {
-        const awarenessBytes =
-          serverAwareness instanceof Uint8Array
-            ? serverAwareness
-            : new Uint8Array(serverAwareness);
-        if (awarenessBytes.byteLength > 0) {
-          awarenessProtocol.applyAwarenessUpdate(awareness, awarenessBytes, 'remote');
         }
       }
 
@@ -170,25 +160,25 @@ export function useYjsCollaboration({ roomId, userName, userColor }) {
       attachBindingIfReady();
     });
 
-    socket.on('yjs:update', (update) => {
+    socket.on('yjs-update', (update) => {
       const bytes = update instanceof Uint8Array ? update : new Uint8Array(update);
       Y.applyUpdate(ydoc, bytes, 'remote');
     });
 
-    socket.on('yjs:awareness', (update) => {
+    socket.on('awareness-update', (update) => {
       const bytes = update instanceof Uint8Array ? update : new Uint8Array(update);
       awarenessProtocol.applyAwarenessUpdate(awareness, bytes, 'remote');
     });
 
-    socket.on('room:language-change', ({ language: nextLang }) => {
+    socket.on('language-change', ({ language: nextLang }) => {
       if (nextLang) setLanguage(nextLang);
     });
 
-    socket.on('room:title-change', ({ title: nextTitle }) => {
+    socket.on('title-change', ({ title: nextTitle }) => {
       if (nextTitle) setRoomTitle(nextTitle);
     });
 
-    socket.on('room:error', ({ message }) => {
+    socket.on('room-error', ({ message }) => {
       setRoomError(message || 'Room error');
     });
 
@@ -224,7 +214,7 @@ export function useYjsCollaboration({ roomId, userName, userColor }) {
   const changeLanguage = useCallback(
     (nextLanguage) => {
       setLanguage(nextLanguage);
-      socketRef.current?.emit('room:language-change', {
+      socketRef.current?.emit('language-change', {
         roomId,
         language: nextLanguage,
       });
@@ -236,7 +226,7 @@ export function useYjsCollaboration({ roomId, userName, userColor }) {
     (nextTitle) => {
       const clean = nextTitle.trim().slice(0, 120) || 'Untitled Session';
       setRoomTitle(clean);
-      socketRef.current?.emit('room:title-change', {
+      socketRef.current?.emit('title-change', {
         roomId,
         title: clean,
       });
