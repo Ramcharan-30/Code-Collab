@@ -16,8 +16,8 @@ A full-stack multiplayer code editor built with **React (Vite)**, **Monaco Edito
    ```
 
 2. **Configure environment variables:**
-   - Copy `server/.env.example` to `server/.env` and set `MONGODB_URI`.
-   - Copy `client/.env.example` to `client/.env.local`.
+   - Copy `server/.env.example` to `server/.env` and set `MONGODB_URI`, `PORT`, and `CLIENT_URL`.
+   - Copy `client/.env.example` to `client/.env.local` and set `VITE_BACKEND_URL`.
 
 3. **Run both server and client:**
    ```bash
@@ -27,5 +27,5 @@ A full-stack multiplayer code editor built with **React (Vite)**, **Monaco Edito
    - Server: `http://localhost:5000`
 
 ## Deployment
-- **Frontend (Vercel):** Set Root Directory to `client`, Build Command to `npm run build`, Output Directory to `dist`, and add `VITE_SERVER_URL`.
-- **Backend (Render / Railway):** Set Root Directory to `server`, Start Command to `npm start`, and configure `MONGODB_URI`, `CLIENT_ORIGIN`, `NODE_ENV=production`, and `PERSIST_DEBOUNCE_MS=2000`.
+- **Frontend (Vercel):** Set Root Directory to `client`, Build Command to `npm run build`, Output Directory to `dist`, and add `VITE_BACKEND_URL`.
+- **Backend (Render / Railway):** Set Root Directory to `server`, Start Command to `npm start`, and configure `MONGODB_URI`, `CLIENT_URL`, `NODE_ENV=production`, and `PERSIST_DEBOUNCE_MS=2000`.

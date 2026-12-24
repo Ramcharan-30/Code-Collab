@@ -43,14 +43,14 @@ const io = new Server(server, {
 registerSocketHandlers(io);
 
 async function start() {
+  server.listen(env.port, () => {
+    console.log(`[Server] Listening on port ${env.port} (${env.nodeEnv})`);
+  });
+
   try {
     await connectDatabase();
-    server.listen(env.port, () => {
-      console.log(`[Server] Listening on port ${env.port} (${env.nodeEnv})`);
-    });
   } catch (err) {
-    console.error('[Server] Startup failed:', err);
-    process.exit(1);
+    console.error('[Server] MongoDB connection failed:', err.message);
   }
 }
 
