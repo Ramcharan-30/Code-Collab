@@ -3,7 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Code2, Plus, Sparkles } from 'lucide-react';
 import { createRoom, fetchRoom } from '../services/api';
 import { SUPPORTED_LANGUAGES } from '../config/languages';
-import { getStoredUserName, setStoredUserName } from '../utils/userIdentity';
+import {
+  getOrCreateUserColor,
+  getStoredUserName,
+  setStoredUserName,
+} from '../utils/userIdentity';
 
 function extractRoomId(input) {
   const trimmed = input.trim();
@@ -17,29 +21,31 @@ function extractRoomId(input) {
   }
 }
 
-export function HomePage() {
+export function Home() {
   const navigate = useNavigate();
   const [displayName, setDisplayName] = useState(() => getStoredUserName());
+  const [userColor] = useState(() => getOrCreateUserColor());
   const [title, setTitle] = useState('');
   const [language, setLanguage] = useState('javascript');
   const [joinInput, setJoinInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const ensureDisplayName = () => {
+  const persistIdentity = () => {
     const clean = displayName.trim();
     if (!clean) {
       setError('Please enter your display name first.');
       return null;
     }
-    return setStoredUserName(clean);
+    setStoredUserName(clean);
+    getOrCreateUserColor();
+    return clean;
   };
 
   const handleCreate = async (e) => {
     e.preventDefault();
     setError('');
-    const name = ensureDisplayName();
-    if (!name) return;
+    if (!persistIdentity()) return;
 
     setLoading(true);
     try {
@@ -58,8 +64,7 @@ export function HomePage() {
   const handleJoin = async (e) => {
     e.preventDefault();
     setError('');
-    const name = ensureDisplayName();
-    if (!name) return;
+    if (!persistIdentity()) return;
 
     const roomId = extractRoomId(joinInput);
     if (!roomId) {
@@ -101,9 +106,18 @@ export function HomePage() {
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <label className="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
-            Your Display Name
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Your Display Name
+            </label>
+            <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+              Cursor color
+              <span
+                className="inline-block h-3 w-3 rounded-full border border-slate-700"
+                style={{ backgroundColor: userColor }}
+              />
+            </span>
+          </div>
           <input
             type="text"
             maxLength={32}

@@ -140,9 +140,9 @@ async function run() {
 
     await waitUntil(() => yjsEngine.activeRooms.size === 0);
 
-    const savedRoom = await Room.findOne({ roomId }).lean();
+    const savedRoom = await Room.findOne({ roomId });
     assert.equal(savedRoom.language, 'python');
-    assert.ok(Buffer.isBuffer(savedRoom.yjsState) || savedRoom.yjsState instanceof Uint8Array);
+    assert.ok(Buffer.isBuffer(savedRoom.yjsState));
 
     // 7. Rejoin with a fresh client to verify MongoDB rehydration
     clientC = createClient(baseUrl, { transports: ['websocket'] });
